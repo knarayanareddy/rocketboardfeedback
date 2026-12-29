@@ -1,4 +1,4 @@
-import React from 'react';
+import { useId } from 'react';
 import { ChapterShell, TextAreaField } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 
@@ -10,6 +10,8 @@ interface Props {
 }
 
 export function Chapter10Closing({ answers, onChange, onComplete, saving }: Props) {
+  const nameId = useId();
+  const emailId = useId();
   const anythingElse = (answers.anything_else as string) || '';
   const followUpConsent = answers.follow_up_consent as boolean | undefined;
   const contactEmail = (answers.contact_email as string) || '';
@@ -26,7 +28,7 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
         onChange={v => onChange('anything_else', v)}
         placeholder="e.g. A specific pain point we haven't asked about, something you're excited or worried about, a piece of advice for us..."
         rows={5}
-        hint="This is the free-form space — anything goes."
+        hint="This is the free-form space — anything goes. Please do not include names of people or customers."
       />
 
       {/* Follow-up consent */}
@@ -39,6 +41,8 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
         </div>
         <div className="flex gap-3">
           <button
+            type="button"
+            aria-pressed={followUpConsent === true}
             onClick={() => onChange('follow_up_consent', true)}
             className={`px-5 py-2.5 rounded-xl border text-sm font-medium transition-all ${
               followUpConsent === true
@@ -49,6 +53,8 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
             👋 Yes, I'd like to stay in touch
           </button>
           <button
+            type="button"
+            aria-pressed={followUpConsent === false}
             onClick={() => onChange('follow_up_consent', false)}
             className={`px-5 py-2.5 rounded-xl border text-sm font-medium transition-all ${
               followUpConsent === false
@@ -64,9 +70,12 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
           <div className="space-y-3 pt-2 animate-slide-in-up">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-sm font-medium text-foreground">Your name</label>
+                <label htmlFor={nameId} className="text-sm font-medium text-foreground">Your name</label>
                 <input
+                  id={nameId}
                   type="text"
+                  autoComplete="name"
+                  maxLength={120}
                   value={contactName}
                   onChange={e => onChange('contact_name', e.target.value)}
                   placeholder="Jane Smith"
@@ -74,9 +83,12 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-sm font-medium text-foreground">Work email</label>
+                <label htmlFor={emailId} className="text-sm font-medium text-foreground">Work email</label>
                 <input
+                  id={emailId}
                   type="email"
+                  autoComplete="email"
+                  maxLength={254}
                   value={contactEmail}
                   onChange={e => onChange('contact_email', e.target.value)}
                   placeholder="jane@company.com"
@@ -91,6 +103,7 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
       {/* Submit */}
       <div className="pt-4">
         <button
+          type="button"
           onClick={onComplete}
           disabled={saving}
           className="w-full py-4 rounded-xl gradient-button text-primary-foreground font-heading font-bold text-lg shadow-glow-primary hover:shadow-glow-accent transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed animate-pulse-glow"
@@ -105,7 +118,7 @@ export function Chapter10Closing({ answers, onChange, onComplete, saving }: Prop
           )}
         </button>
         <p className="text-xs text-muted-foreground text-center mt-3">
-          Your responses are confidential and will only be used in aggregate to inform product direction.
+          Stored securely and read only by the research team. Findings are reported only in aggregate.
         </p>
       </div>
     </ChapterShell>

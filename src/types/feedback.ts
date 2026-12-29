@@ -2,13 +2,8 @@ export type FlowMode = 'fast' | 'deep';
 
 export interface SessionData {
   id: string;
+  token: string;
   mode: FlowMode;
-  role?: string;
-  company_size_total?: number;
-  company_size_eng?: number;
-  hiring_volume?: string;
-  work_mode?: string;
-  persona_focus?: string;
 }
 
 export interface ChapterAnswers {

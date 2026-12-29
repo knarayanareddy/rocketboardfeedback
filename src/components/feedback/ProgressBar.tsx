@@ -1,4 +1,3 @@
-import React from 'react';
 import { cn } from '@/lib/utils';
 import type { FlowMode } from '@/types/feedback';
 import { CHAPTERS_FAST, CHAPTERS_DEEP } from '@/types/feedback';
@@ -28,7 +27,14 @@ export function ProgressBar({ mode, currentChapter }: ProgressBarProps) {
         </div>
 
         {/* Progress bar */}
-        <div className="relative h-1.5 bg-secondary rounded-full overflow-hidden mb-2">
+        <div
+          role="progressbar"
+          aria-label="Survey progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+          className="relative h-1.5 bg-secondary rounded-full overflow-hidden mb-2"
+        >
           <div
             className="h-full gradient-progress rounded-full transition-all duration-500 ease-out"
             style={{ width: `${progress}%` }}
@@ -43,6 +49,7 @@ export function ProgressBar({ mode, currentChapter }: ProgressBarProps) {
             return (
               <div
                 key={chapter.id}
+                aria-current={isActive ? 'step' : undefined}
                 className={cn(
                   'flex-shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs transition-all duration-300',
                   isActive && 'bg-primary/20 text-primary border border-primary/30 font-medium',

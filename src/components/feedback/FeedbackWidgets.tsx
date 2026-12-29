@@ -1,4 +1,4 @@
-import React from 'react';
+import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 interface SelectCardProps {
@@ -11,9 +11,11 @@ interface SelectCardProps {
   badge?: string;
 }
 
-export function SelectCard({ icon, label, desc, selected, onClick, size = 'md', badge }: SelectCardProps) {
+export function SelectCard({ icon, label, desc, selected = false, onClick, size = 'md', badge }: SelectCardProps) {
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className={cn(
         'relative text-left rounded-xl border transition-all duration-200 cursor-pointer group',
@@ -73,9 +75,22 @@ interface RankedCardProps {
   icon?: string;
   label: string;
   onRemove: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
 }
 
-export function RankedCard({ rank, icon, label, onRemove }: RankedCardProps) {
+export function RankedCard({
+  rank,
+  icon,
+  label,
+  onRemove,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp = false,
+  canMoveDown = false,
+}: RankedCardProps) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-xl border border-primary/30 bg-primary/8">
       <div className="w-7 h-7 rounded-full gradient-button flex items-center justify-center text-primary-foreground text-sm font-bold font-heading flex-shrink-0">
@@ -83,8 +98,32 @@ export function RankedCard({ rank, icon, label, onRemove }: RankedCardProps) {
       </div>
       <span className="text-lg flex-shrink-0">{icon}</span>
       <span className="flex-1 text-sm font-medium text-foreground">{label}</span>
+      {onMoveUp && (
+        <button
+          type="button"
+          onClick={onMoveUp}
+          disabled={!canMoveUp}
+          aria-label={`Move ${label} up`}
+          className="text-muted-foreground hover:text-foreground transition-colors text-xs px-2 py-1 rounded hover:bg-secondary disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          ↑
+        </button>
+      )}
+      {onMoveDown && (
+        <button
+          type="button"
+          onClick={onMoveDown}
+          disabled={!canMoveDown}
+          aria-label={`Move ${label} down`}
+          className="text-muted-foreground hover:text-foreground transition-colors text-xs px-2 py-1 rounded hover:bg-secondary disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          ↓
+        </button>
+      )}
       <button
+        type="button"
         onClick={onRemove}
+        aria-label={`Remove ${label}`}
         className="text-muted-foreground hover:text-foreground transition-colors text-xs px-2 py-1 rounded hover:bg-secondary"
       >
         ✕
@@ -116,6 +155,7 @@ export function SliderField({
   description,
   colorByValue,
 }: SliderFieldProps) {
+  const id = useId();
   const pct = ((value - min) / (max - min)) * 100;
   const color = colorByValue
     ? value <= 4 ? 'hsl(var(--score-low))' : value <= 7 ? 'hsl(var(--score-mid))' : 'hsl(var(--score-high))'
@@ -124,7 +164,7 @@ export function SliderField({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-foreground font-heading">{label}</label>
+        <label htmlFor={id} className="text-sm font-medium text-foreground font-heading">{label}</label>
         <span
           className="text-xl font-bold font-heading transition-all duration-200"
           style={{ color }}
@@ -140,10 +180,12 @@ export function SliderField({
           style={{ width: `${pct}%`, background: color }}
         />
         <input
+          id={id}
           type="range"
           min={min}
           max={max}
           value={value}
+          aria-valuetext={`${value} of ${max}`}
           onChange={e => onChange(Number(e.target.value))}
           className="relative z-10"
         />
@@ -168,15 +210,18 @@ interface TextAreaFieldProps {
 }
 
 export function TextAreaField({ label, value, onChange, placeholder, rows = 4, hint }: TextAreaFieldProps) {
+  const id = useId();
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-foreground font-heading">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-foreground font-heading">{label}</label>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       <textarea
+        id={id}
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
+        maxLength={5000}
         className="w-full px-4 py-3 rounded-xl bg-secondary border border-border text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-200 text-sm"
       />
     </div>
@@ -192,12 +237,16 @@ interface NumberInputProps {
 }
 
 export function NumberInput({ label, value, onChange, placeholder, hint }: NumberInputProps) {
+  const id = useId();
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-foreground font-heading">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-foreground font-heading">{label}</label>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       <input
+        id={id}
         type="number"
+        min={0}
+        max={1000000}
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}

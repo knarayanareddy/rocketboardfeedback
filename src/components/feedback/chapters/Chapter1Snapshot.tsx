@@ -1,5 +1,4 @@
-import React from 'react';
-import { ChapterShell, SelectCard, NumberInput, SliderField } from '../FeedbackWidgets';
+import { ChapterShell, SelectCard, NumberInput } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 
 const ROLES = [
@@ -97,6 +96,8 @@ export function Chapter1Snapshot({ answers, onChange, mode }: Props) {
           {HIRING_VOLUMES.map(v => (
             <button
               key={v}
+              type="button"
+              aria-pressed={hiringVolume === v}
               onClick={() => onChange('hiring_volume', v)}
               className={`px-4 py-2 rounded-full text-sm border transition-all duration-200 ${
                 hiringVolume === v

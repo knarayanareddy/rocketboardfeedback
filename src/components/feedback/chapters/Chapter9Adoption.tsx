@@ -1,5 +1,4 @@
-import React from 'react';
-import { ChapterShell, SelectCard, SliderField, TextAreaField } from '../FeedbackWidgets';
+import { ChapterShell, SelectCard, TextAreaField } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 import { cn } from '@/lib/utils';
 
@@ -140,6 +139,8 @@ export function Chapter9Adoption({ answers, onChange }: Props) {
           {BUDGET_RANGES.map(b => (
             <button
               key={b}
+              type="button"
+              aria-pressed={budgetRange === b}
               onClick={() => onChange('budget_range', budgetRange === b ? undefined : b)}
               className={cn(
                 'px-4 py-2 rounded-full text-sm border transition-all',
@@ -161,6 +162,8 @@ export function Chapter9Adoption({ answers, onChange }: Props) {
           {['Single team', 'Multi-team', 'Whole org', 'White-label / resell', 'Role-based packs'].map(s => (
             <button
               key={s}
+              type="button"
+              aria-pressed={multiTeam === s}
               onClick={() => onChange('multi_team', multiTeam === s ? undefined : s)}
               className={cn(
                 'px-4 py-2 rounded-full text-sm border transition-all',

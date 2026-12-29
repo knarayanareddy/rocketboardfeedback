@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChapterShell, SelectCard, SliderField, TextAreaField, RankedCard } from '../FeedbackWidgets';
+import { useState } from 'react';
+import { ChapterShell, SliderField, TextAreaField, RankedCard } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 import { INTEGRATION_OPTIONS } from '@/types/feedback';
 
@@ -48,6 +48,14 @@ export function Chapter5Integrations({ answers, onChange }: Props) {
     setDraggedFrom(null);
   };
 
+  const moveRanked = (idx: number, direction: -1 | 1) => {
+    const target = idx + direction;
+    if (target < 0 || target >= rankedIntegrations.length) return;
+    const newRanked = [...rankedIntegrations];
+    [newRanked[idx], newRanked[target]] = [newRanked[target], newRanked[idx]];
+    onChange('ranked_integrations', newRanked);
+  };
+
   const categories = [...new Set(INTEGRATION_OPTIONS.map(i => i.category))];
 
   return (
@@ -64,6 +72,8 @@ export function Chapter5Integrations({ answers, onChange }: Props) {
               {INTEGRATION_OPTIONS.filter(i => i.category === cat).map(integration => (
                 <div key={integration.id} className="group relative">
                   <button
+                    type="button"
+                    aria-pressed={selectedIntegrations.includes(integration.id)}
                     onClick={() => toggleIntegration(integration.id)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-all duration-200 ${
                       selectedIntegrations.includes(integration.id)
@@ -79,8 +89,9 @@ export function Chapter5Integrations({ answers, onChange }: Props) {
                   </button>
                   {selectedIntegrations.includes(integration.id) && !rankedIntegrations.includes(integration.id) && rankedIntegrations.length < 5 && (
                     <button
+                      type="button"
                       onClick={() => addToRanked(integration.id)}
-                      className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10"
+                      className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full transition-opacity whitespace-nowrap z-10"
                     >
                       Rank
                     </button>
@@ -100,7 +111,7 @@ export function Chapter5Integrations({ answers, onChange }: Props) {
             <span className="text-xs text-muted-foreground">{rankedIntegrations.length}/5</span>
           </div>
           {rankedIntegrations.length === 0 && (
-            <p className="text-xs text-muted-foreground italic">Hover a selected integration and click "Rank" to prioritize</p>
+            <p className="text-xs text-muted-foreground italic">Click the "Rank" button on a selected integration, or a chip below, to prioritize it.</p>
           )}
           {rankedIntegrations.map((id, idx) => {
             const integration = INTEGRATION_OPTIONS.find(i => i.id === id);
@@ -119,6 +130,10 @@ export function Chapter5Integrations({ answers, onChange }: Props) {
                   icon={integration.icon}
                   label={`${integration.label} (${integration.category})`}
                   onRemove={() => removeFromRanked(id)}
+                  onMoveUp={() => moveRanked(idx, -1)}
+                  onMoveDown={() => moveRanked(idx, 1)}
+                  canMoveUp={idx > 0}
+                  canMoveDown={idx < rankedIntegrations.length - 1}
                 />
               </div>
             );
@@ -132,6 +147,7 @@ export function Chapter5Integrations({ answers, onChange }: Props) {
                 return (
                   <button
                     key={id}
+                    type="button"
                     onClick={() => addToRanked(id)}
                     className="flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-sm text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-all"
                   >

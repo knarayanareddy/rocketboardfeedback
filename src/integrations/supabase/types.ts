@@ -63,6 +63,7 @@ export type Database = {
           mode: string
           persona_focus: string | null
           role: string | null
+          token_hash: string | null
           updated_at: string
           work_mode: string | null
         }
@@ -76,6 +77,7 @@ export type Database = {
           mode: string
           persona_focus?: string | null
           role?: string | null
+          token_hash?: string | null
           updated_at?: string
           work_mode?: string | null
         }
@@ -89,6 +91,7 @@ export type Database = {
           mode?: string
           persona_focus?: string | null
           role?: string | null
+          token_hash?: string | null
           updated_at?: string
           work_mode?: string | null
         }
@@ -146,7 +149,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      complete_feedback_session: {
+        Args: {
+          p_friction_score: number
+          p_key_themes: Json
+          p_knowledge_concentration: Json
+          p_must_have_integrations: Json
+          p_session_id: string
+          p_token: string
+          p_top_bottlenecks: Json
+          p_vision_score: number
+        }
+        Returns: undefined
+      }
+      create_feedback_session: {
+        Args: { p_mode: string }
+        Returns: { session_id: string; session_token: string }[]
+      }
+      save_feedback_answer: {
+        Args: {
+          p_answer: Json
+          p_chapter: number
+          p_question_key: string
+          p_session_id: string
+          p_token: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

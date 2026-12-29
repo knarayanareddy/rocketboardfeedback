@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChapterShell, SelectCard, SliderField, TextAreaField, RankedCard } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 import { OUTCOME_CARDS } from '@/types/feedback';
@@ -54,6 +54,14 @@ export function Chapter6Services({ answers, onChange }: Props) {
     setDraggedFrom(null);
   };
 
+  const moveRanked = (idx: number, direction: -1 | 1) => {
+    const target = idx + direction;
+    if (target < 0 || target >= rankedOutcomes.length) return;
+    const newRanked = [...rankedOutcomes];
+    [newRanked[idx], newRanked[target]] = [newRanked[target], newRanked[idx]];
+    onChange('ranked_outcomes', newRanked);
+  };
+
   return (
     <ChapterShell
       title="Ideal platform services"
@@ -78,8 +86,9 @@ export function Chapter6Services({ answers, onChange }: Props) {
               />
               {selectedOutcomes.includes(card.id) && !rankedOutcomes.includes(card.id) && rankedOutcomes.length < 5 && (
                 <button
+                  type="button"
                   onClick={() => addToRanked(card.id)}
-                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10"
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full transition-opacity whitespace-nowrap z-10"
                 >
                   Add to top 5
                 </button>
@@ -96,7 +105,7 @@ export function Chapter6Services({ answers, onChange }: Props) {
               <span className="text-xs text-muted-foreground">{rankedOutcomes.length}/5</span>
             </div>
             {rankedOutcomes.length === 0 && (
-              <p className="text-xs text-muted-foreground italic">Hover a selected card and click "Add to top 5"</p>
+              <p className="text-xs text-muted-foreground italic">Click the "Add to top 5" button on a selected card, or a chip below, to rank it.</p>
             )}
             {rankedOutcomes.map((id, idx) => {
               const card = OUTCOME_CARDS.find(c => c.id === id);
@@ -115,6 +124,10 @@ export function Chapter6Services({ answers, onChange }: Props) {
                     icon={card.icon}
                     label={card.label}
                     onRemove={() => removeFromRanked(id)}
+                    onMoveUp={() => moveRanked(idx, -1)}
+                    onMoveDown={() => moveRanked(idx, 1)}
+                    canMoveUp={idx > 0}
+                    canMoveDown={idx < rankedOutcomes.length - 1}
                   />
                 </div>
               );
@@ -128,6 +141,7 @@ export function Chapter6Services({ answers, onChange }: Props) {
                   return (
                     <button
                       key={id}
+                      type="button"
                       onClick={() => addToRanked(id)}
                       className="flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-sm text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-all"
                     >
