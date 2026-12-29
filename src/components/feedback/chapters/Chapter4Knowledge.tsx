@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChapterShell, SelectCard, TextAreaField } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 import { KNOWLEDGE_SOURCES } from '@/types/feedback';
@@ -113,6 +112,8 @@ export function Chapter4Knowledge({ answers, onChange }: Props) {
                       {FRESHNESS_OPTIONS.map(f => (
                         <button
                           key={f.id}
+                          type="button"
+                          aria-pressed={current === f.id}
                           onClick={() => setFreshness(id, f.id)}
                           className={cn(
                             'flex items-center gap-1 px-3 py-1 rounded-full text-xs border transition-all',
@@ -140,6 +141,8 @@ export function Chapter4Knowledge({ answers, onChange }: Props) {
           {ROT_FREQUENCIES.map(f => (
             <button
               key={f}
+              type="button"
+              aria-pressed={rotFrequency === f}
               onClick={() => onChange('rot_frequency', f)}
               className={cn(
                 'px-4 py-2 rounded-full text-sm border transition-all',

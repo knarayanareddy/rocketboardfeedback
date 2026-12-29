@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChapterShell, SelectCard, TextAreaField } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 

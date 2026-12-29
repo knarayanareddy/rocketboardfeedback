@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChapterShell, SelectCard, SliderField, TextAreaField, RankedCard } from '../FeedbackWidgets';
 import type { ChapterAnswers } from '@/types/feedback';
 import { BOTTLENECK_CARDS } from '@/types/feedback';
-import { cn } from '@/lib/utils';
 
 const IMPACT_SLIDERS = [
   { key: 'frustration', label: 'Frustration level', left: 'Minor annoyance', right: 'Deal-breaker' },
@@ -61,6 +60,14 @@ export function Chapter3Bottlenecks({ answers, onChange }: Props) {
     setDraggedFrom(null);
   };
 
+  const moveRanked = (idx: number, direction: -1 | 1) => {
+    const target = idx + direction;
+    if (target < 0 || target >= rankedBottlenecks.length) return;
+    const newRanked = [...rankedBottlenecks];
+    [newRanked[idx], newRanked[target]] = [newRanked[target], newRanked[idx]];
+    onChange('ranked_bottlenecks', newRanked);
+  };
+
   const updateImpact = (key: string, val: number) => {
     onChange('impacts', { ...impacts, [key]: val });
   };
@@ -117,8 +124,9 @@ export function Chapter3Bottlenecks({ answers, onChange }: Props) {
               />
               {selectedBottlenecks.includes(card.id) && !rankedBottlenecks.includes(card.id) && rankedBottlenecks.length < 3 && (
                 <button
+                  type="button"
                   onClick={() => addToRanked(card.id)}
-                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10"
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full transition-opacity whitespace-nowrap z-10"
                 >
                   Add to top 3
                 </button>
@@ -137,7 +145,7 @@ export function Chapter3Bottlenecks({ answers, onChange }: Props) {
               <span className="text-xs text-muted-foreground">{rankedBottlenecks.length}/3 selected</span>
             </div>
             {rankedBottlenecks.length === 0 && (
-              <p className="text-xs text-muted-foreground italic">Hover a selected card and click "Add to top 3"</p>
+              <p className="text-xs text-muted-foreground italic">Click the "Add to top 3" button on a selected card, or a chip below, to rank it.</p>
             )}
             {rankedBottlenecks.map((id, idx) => {
               const card = BOTTLENECK_CARDS.find(c => c.id === id);
@@ -156,6 +164,10 @@ export function Chapter3Bottlenecks({ answers, onChange }: Props) {
                     icon={card.icon}
                     label={card.label}
                     onRemove={() => removeFromRanked(id)}
+                    onMoveUp={() => moveRanked(idx, -1)}
+                    onMoveDown={() => moveRanked(idx, 1)}
+                    canMoveUp={idx > 0}
+                    canMoveDown={idx < rankedBottlenecks.length - 1}
                   />
                 </div>
               );
@@ -174,6 +186,7 @@ export function Chapter3Bottlenecks({ answers, onChange }: Props) {
                       return (
                         <button
                           key={id}
+                          type="button"
                           onClick={() => addToRanked(id)}
                           disabled={rankedBottlenecks.length >= 3}
                           className="flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-sm text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-all disabled:opacity-50"

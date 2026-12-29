@@ -1,38 +1,25 @@
-import React, { useMemo } from 'react';
 import type { InsightReport as InsightReportType, AllAnswers } from '@/types/feedback';
 import { BOTTLENECK_CARDS, KNOWLEDGE_SOURCES, INTEGRATION_OPTIONS } from '@/types/feedback';
 
 interface Props {
   report: InsightReportType;
   answers: AllAnswers;
-  onRequestDemo: () => void;
 }
 
-function ScoreMeter({ score, max = 10, label }: { score: number; max?: number; label: string }) {
-  const pct = (score / max) * 100;
-  const color = score <= 3 ? 'hsl(var(--score-low))' : score <= 6 ? 'hsl(var(--score-mid))' : 'hsl(var(--score-high))';
-  return (
-    <div className="space-y-2">
-      <div className="flex justify-between items-center">
-        <span className="text-sm font-medium text-foreground">{label}</span>
-        <span className="text-2xl font-heading font-bold" style={{ color }}>{score.toFixed(1)}<span className="text-xs text-muted-foreground">/{max}</span></span>
-      </div>
-      <div className="h-2 bg-secondary rounded-full overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${pct}%`, background: color }} />
-      </div>
-    </div>
-  );
-}
-
-export function InsightReport({ report, answers, onRequestDemo }: Props) {
+export function InsightReport({ report, answers }: Props) {
   const roleLabels: Record<string, string> = {
     vpe: 'VP Engineering', cto: 'CTO', em: 'Eng Manager', staff: 'Staff Engineer',
     senior: 'Senior Engineer', director: 'Director of Eng', devex: 'DevEx / Platform', principal: 'Principal Engineer',
   };
 
   const ch1 = answers[1] || {};
-  const ch3 = answers[3] || {};
   const ch4 = answers[4] || {};
+
+  const role = typeof ch1.role === 'string' ? ch1.role : '';
+  const companySizeEng = typeof ch1.company_size_eng === 'string' || typeof ch1.company_size_eng === 'number'
+    ? String(ch1.company_size_eng)
+    : '';
+  const workMode = typeof ch1.work_mode === 'string' ? ch1.work_mode.replace('_', ' ') : '';
 
   const knowledgeSources = (ch4.knowledge_sources as string[]) || [];
   const sourceFreshness = (ch4.source_freshness as Record<string, string>) || {};
@@ -49,11 +36,11 @@ export function InsightReport({ report, answers, onRequestDemo }: Props) {
         <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground">
           Engineering Onboarding Analysis
         </h1>
-        {ch1.role && (
+        {role && (
           <p className="text-muted-foreground">
-            Personalized for <span className="text-foreground font-medium">{roleLabels[ch1.role as string] || ch1.role as string}</span>
-            {ch1.company_size_eng ? ` · ${ch1.company_size_eng} engineers` : ''}
-            {ch1.work_mode ? ` · ${(ch1.work_mode as string).replace('_', ' ')}` : ''}
+            Personalized for <span className="text-foreground font-medium">{roleLabels[role] || role}</span>
+            {companySizeEng ? ` · ${companySizeEng} engineers` : ''}
+            {workMode ? ` · ${workMode}` : ''}
           </p>
         )}
       </div>
@@ -192,13 +179,13 @@ export function InsightReport({ report, answers, onRequestDemo }: Props) {
             {report.keyThemes.workMode && (
               <div className="p-3 rounded-xl border border-border bg-card">
                 <p className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1">Work Model</p>
-                <p className="text-sm font-medium text-foreground capitalize">{(report.keyThemes.workMode as string).replace('_', ' ')}</p>
+                <p className="text-sm font-medium text-foreground capitalize">{report.keyThemes.workMode.replace('_', ' ')}</p>
               </div>
             )}
-            {report.keyThemes.productivityMetrics && (report.keyThemes.productivityMetrics as string[]).length > 0 && (
+            {report.keyThemes.productivityMetrics && report.keyThemes.productivityMetrics.length > 0 && (
               <div className="p-3 rounded-xl border border-border bg-card">
                 <p className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1">Success Metrics</p>
-                <p className="text-sm font-medium text-foreground">{(report.keyThemes.productivityMetrics as string[]).slice(0, 3).join(' · ')}</p>
+                <p className="text-sm font-medium text-foreground">{report.keyThemes.productivityMetrics.slice(0, 3).join(' · ')}</p>
               </div>
             )}
           </div>
@@ -210,16 +197,11 @@ export function InsightReport({ report, answers, onRequestDemo }: Props) {
         <div className="text-3xl">🚀</div>
         <h3 className="text-xl font-heading font-bold text-foreground">Thank you for your insights</h3>
         <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          Your responses will directly shape how we build our platform. We'd love to show you an early demo and hear your reaction.
+          Your responses will directly shape how we build our platform. You can save a copy of this report as a PDF.
         </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <div className="flex justify-center pt-2">
           <button
-            onClick={onRequestDemo}
-            className="px-6 py-3 rounded-xl gradient-button text-primary-foreground font-heading font-semibold shadow-glow-primary hover:shadow-glow-accent transition-all"
-          >
-            📅 Request an Early Demo
-          </button>
-          <button
+            type="button"
             onClick={() => window.print()}
             className="px-6 py-3 rounded-xl border border-border bg-secondary text-foreground font-heading font-semibold hover:border-primary/30 transition-all"
           >
